@@ -1,0 +1,8 @@
+[tools]
+node = "26"
+shellcheck = "latest"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+# exe shims break Ctrl-C on Windows (terminal locks up): https://github.com/jdx/mise/discussions/10663
+windows_shim_mode = "file"

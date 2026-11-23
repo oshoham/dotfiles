@@ -1,0 +1,25 @@
+# name: Enable automatic suggestions
+# type: boolean
+autosuggest.enable = True
+
+# name: Auto-answer terminate prompt
+# type: enum
+# options: off,answer_yes,answer_no
+cmd.auto_answer = answer_yes
+
+# name: Shell command completions
+# type: color
+color.cmd = bold
+
+# name: Doskey completions
+# type: color
+color.doskey = bright cyan
+
+# name: Filtered completion color
+# type: color
+color.filtered = bold
+
+# name: For user-interaction prompts
+# type: color
+color.interact = bold
+

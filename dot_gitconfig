@@ -12,7 +12,7 @@
 	ci = commit
 	st = status
 [core]
-	editor = vim
+	editor = zed --wait
 	symlinks = true
 	filemode = true
 	longpaths = true
