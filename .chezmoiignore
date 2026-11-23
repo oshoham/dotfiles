@@ -1,0 +1,7 @@
+README.md
+
+{{ if ne .chezmoi.os "windows" }}
+AppData/**
+cmder_cfg/**
+install-mise-cmder.ps1
+{{ end }}
