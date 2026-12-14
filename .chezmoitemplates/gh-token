@@ -1,5 +1,5 @@
 {{- /* Prints your GitHub CLI login's token (gh auth token), or nothing if gh isn't installed
-       or logged in. Used by .npmrc, .upmconfig.toml and .chezmoiignore. */ -}}
+       or logged in. Used by .npmrc and .upmconfig.toml. */ -}}
 {{- if eq .chezmoi.os "windows" -}}
 {{-   output "cmd.exe" "/d" "/c" "gh auth token 2>nul & exit /b 0" | trim -}}
 {{- else -}}

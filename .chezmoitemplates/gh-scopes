@@ -1,0 +1,7 @@
+{{- /* Prints the scopes of your GitHub CLI login on github.com (comma-separated), or nothing
+       if gh isn't installed, isn't logged in, or can't reach GitHub. Used by .chezmoiignore. */ -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{-   output "cmd.exe" "/d" "/c" "gh auth status -a -h github.com --json hosts --jq .hosts[][].scopes 2>nul & exit /b 0" | trim -}}
+{{- else -}}
+{{-   output "sh" "-c" "gh auth status -a -h github.com --json hosts --jq '.hosts[][].scopes' 2>/dev/null; exit 0" | trim -}}
+{{- end -}}

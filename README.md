@@ -14,6 +14,7 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `private_dot_npmrc.tmpl` | `~/.npmrc` | npm login for the `@local-projects` packages on GitHub Packages, using your `gh` token (see [Package logins](#package-logins-npmrc-and-upmconfigtoml)) |
 | `private_dot_upmconfig.toml.tmpl` | `~/.upmconfig.toml` | The same login for Unity's package manager |
 | `.chezmoitemplates/gh-token` | (used by templates) | Prints `gh auth token`, or nothing without gh |
+| `.chezmoitemplates/gh-scopes` | (used by `.chezmoiignore`) | Prints your `gh` login's scopes, to check for `read:packages` |
 | `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Global [mise](https://mise.jdx.dev/) tools (Node) and settings |
 | `AppData/Roaming/Zed/` | `%APPDATA%\Zed\` | Zed settings (a template, see below) and keymap |
 | `cmder_cfg/config/` | `~/cmder_cfg/config/` | [Cmder](https://cmder.app/) config: profiles, aliases, Clink and ConEmu settings |
@@ -71,16 +72,21 @@ x86_64 Linux build.
 `@local-projects` packages. Neither file's token is in this repo: both are templates that fill
 in your GitHub CLI login's token (`gh auth token`) on each `chezmoi apply`.
 
-- The login needs the `read:packages` scope. Once per machine:
+- The login needs the `read:packages` scope. Once per machine, in a new terminal after the
+  first `chezmoi apply` has installed `gh`:
 
   ```sh
-  gh auth login
-  gh auth refresh -h github.com -s read:packages
+  gh auth login -s read:packages
   chezmoi apply
   ```
 
-- Until `gh` is installed and logged in, chezmoi leaves both files alone (`.chezmoiignore`), so
-  the first `chezmoi apply` on a new machine skips them.
+  If `gh` is already logged in without that scope, add it with
+  `gh auth refresh -h github.com -s read:packages` instead of logging in again.
+
+- Until `gh` is installed and logged in with `read:packages`, chezmoi leaves both files alone
+  (`.chezmoiignore`, using `.chezmoitemplates/gh-scopes`), so the first `chezmoi apply` on a new
+  machine skips them. This check asks GitHub, so it also skips them when GitHub can't be
+  reached; existing files stay as they are.
 - If you log in to `gh` again, its token changes: run `chezmoi apply` to update both files.
 - The token in these files is your whole `gh` login, which can also access your repositories,
   not a token limited to packages. On macOS and Linux both files are readable only by you

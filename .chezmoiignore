@@ -16,9 +16,10 @@ install-tools.sh
 .zshrc
 {{ end }}
 
-{{/* Logins for the @local-projects packages need a token from the GitHub CLI. Without gh, or
-     before `gh auth login`, leave these files alone instead of writing them without a token. */}}
-{{ if not (includeTemplate "gh-token" .) }}
+{{/* Logins for the @local-projects packages use your GitHub CLI token, which needs the
+     read:packages scope. Without gh, before `gh auth login`, without that scope, or when GitHub
+     can't be reached, leave these files alone instead of writing a token that won't work. */}}
+{{ if not (contains "read:packages" (includeTemplate "gh-scopes" .)) }}
 .npmrc
 .upmconfig.toml
 {{ end }}
