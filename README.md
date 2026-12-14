@@ -19,6 +19,8 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
 | `run_once_after_install-clink-starship.ps1` | (runs once) | Installs Clink and Starship on Windows |
+| `.chezmoiexternal.toml` | `~/.local/bin/git-crypt.exe` | [git-crypt](https://github.com/AGWA/git-crypt) 0.7.0, downloaded from its GitHub release (Windows) |
+| `run_once_after_add-local-bin-to-path.ps1` | (runs once) | Puts `~/.local/bin` on the user PATH (Windows) |
 
 The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
 `.config/clink/`, the install scripts) are skipped on other operating systems; see
@@ -97,6 +99,13 @@ Things to know:
   Cmder's settings (Startup → Tasks).
 - **Updating mise:** use `winget upgrade jdx.mise`, not `mise self-update`. With a winget install,
   self-update leaves the shim template out of date.
+- **git-crypt lives in `~/.local/bin`** (`git-crypt.exe`). On Windows, `chezmoi apply` downloads
+  it from the official 0.7.0 release (the newest with a Windows build) and checks it against the
+  SHA-256 in `.chezmoiexternal.toml`; to update it, change the URL and checksum there.
+  `run_once_after_add-local-bin-to-path.ps1` puts `~/.local/bin` on the user PATH (`.bashrc`
+  adds it for Bash). Cmder's folders (`C:\cmder\bin`, `C:\cmder\vendor\git-for-windows\cmd`)
+  are not on PATH; Cmder adds them itself when it starts, and Git comes from
+  `C:\Program Files\Git`.
 
 ## How the Cmder + mise setup works
 
