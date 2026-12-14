@@ -15,6 +15,7 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `run_once_after_install-mise-cmder.ps1` | (runs once) | Installs mise and Cmder on Windows |
 | `dot_config/starship.toml` | `~/.config/starship.toml` | [Starship](https://starship.rs/) prompt for cmd, PowerShell and Bash |
 | `AppData/Roaming/rex/init.lua` | `%APPDATA%\rex\init.lua` | [Rex](https://www.superlogical.com/rex/docs/what-is-rex) config: a "New cmd Tab" action |
+| `AppData/Local/Superlogical/Rex/modify_config.ini` | `%LOCALAPPDATA%\Superlogical\Rex\config.ini` | Edits only the Command Prompt entries of the Rex app's New Tab menu (see below) |
 | `dot_config/cmd/init.cmd` | `~/.config/cmd/init.cmd` | Startup for Rex's cmd tabs: PATH, `ls` alias, Clink |
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
@@ -154,6 +155,12 @@ Things to know:
   `AppData/Roaming/rex/init.lua` adds a **New cmd Tab** action, in the command palette and on
   Ctrl+Shift+Alt+T, which runs `cmd.exe /k "%USERPROFILE%\.config\cmd\init.cmd"`. Rex doesn't
   watch `init.lua`: after `chezmoi apply`, run `rex config reload`.
+- The Rex app's own New Tab menu comes from `%LOCALAPPDATA%\Superlogical\Rex\config.ini`, which
+  the app also writes (settings you change in Rex land there). `modify_config.ini` is a chezmoi
+  modify template: it only sets the `command` of `[shells.cmd]` and `[shells.cmd_admin]` to run
+  `init.cmd` and leaves the rest of the file alone. The file's header says it is going away, so
+  a Rex update may move or drop this setting: if Command Prompt tabs open without the Starship
+  prompt, check `chezmoi status`/`chezmoi apply`, and use the "New cmd Tab" action meanwhile.
 - `init.cmd` replaces Cmder's `init.bat`: it sets PATH (mise shims first; Android SDK and Git's
   `usr\bin` Unix tools last, so the Windows `find`/`sort`/`link` still win), defines the `ls`
   alias and loads Clink with `~/.config/clink` as its profile folder. Clink isn't set to autorun,
