@@ -15,7 +15,8 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `run_once_after_install-mise-cmder.ps1` | (runs once) | Installs mise and Cmder on Windows |
 | `dot_config/starship.toml` | `~/.config/starship.toml` | [Starship](https://starship.rs/) prompt for cmd, PowerShell and Bash |
 | `AppData/Roaming/rex/init.lua` | `%APPDATA%\rex\init.lua` | [Rex](https://www.superlogical.com/rex/docs/what-is-rex) config: a "New cmd Tab" action |
-| `AppData/Local/Superlogical/Rex/modify_config.ini` | `%LOCALAPPDATA%\Superlogical\Rex\config.ini` | Edits only the Command Prompt entries of the Rex app's New Tab menu (see below) |
+| `AppData/Local/Superlogical/Rex/modify_config.ini` | `%LOCALAPPDATA%\Superlogical\Rex\config.ini` | Edits only parts of the Rex app's settings: the Command Prompt menu entries, the color palette and transparency (see below) |
+| `AppData/Local/Superlogical/Rex/palettes/cmder.ini` | `%LOCALAPPDATA%\Superlogical\Rex\palettes\cmder.ini` | Cmder's colors as a Rex palette |
 | `dot_config/cmd/init.cmd` | `~/.config/cmd/init.cmd` | Startup for Rex's cmd tabs: PATH, `ls` alias, Clink |
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
@@ -158,15 +159,30 @@ Things to know:
 - The Rex app's own New Tab menu comes from `%LOCALAPPDATA%\Superlogical\Rex\config.ini`, which
   the app also writes (settings you change in Rex land there). `modify_config.ini` is a chezmoi
   modify template: it only sets the `command` of `[shells.cmd]` and `[shells.cmd_admin]` to run
-  `init.cmd` and leaves the rest of the file alone. The file's header says it is going away, so
-  a Rex update may move or drop this setting: if Command Prompt tabs open without the Starship
-  prompt, check `chezmoi status`/`chezmoi apply`, and use the "New cmd Tab" action meanwhile.
+  `init.cmd`, selects the `cmder` palette as the dark palette, turns off
+  `adaptive_color_palette` (which would otherwise change those colors) and
+  `use_system_accent_color` (so selections and Rex's accent come from the palette, not the
+  Windows accent color), and leaves the rest of the file alone. It also makes the window see-through, as close to Cmder as Rex allows:
+  `window_backdrop = acrylic` (the default, `mica`, only shows a tint of the wallpaper, not the
+  windows behind), transparent terminals and `background_opacity = 0.8`. Rex only has those two
+  backdrops, and acrylic blurs what's behind, so it's never as clear as ConEmu's transparency.
+  The template rewrites these settings on every `chezmoi apply`: change the opacity in
+  `modify_config.ini`, not in Rex's settings.
+- `palettes/cmder.ini` has Cmder's colors, reordered from ConEmu's Windows console order into
+  terminal order. One change: Cmder's bright black was the background color (`#1c1c1c`), which
+  made grey text invisible, so it's `#7c7c7c` (ConEmu's own extended bright black). The palette
+  is only the dark one: if Windows is in light mode, Rex uses its default light palette. The file's header says it is going away, so
+  a Rex update may move or drop these settings: if Command Prompt tabs open without the Starship
+  prompt or the colors change, check `chezmoi status`/`chezmoi apply`, and use the "New cmd
+  Tab" action meanwhile.
 - `init.cmd` replaces Cmder's `init.bat`: it sets PATH (mise shims first; Android SDK and Git's
   `usr\bin` Unix tools last, so the Windows `find`/`sort`/`link` still win), defines the `ls`
   alias and loads Clink with `~/.config/clink` as its profile folder. Clink isn't set to autorun,
   so plain `cmd.exe` windows don't load it.
 - `~/.config/clink` holds the same `mise_path.lua` hook as the Cmder config, `cmd.auto_answer`,
-  the Starship loader and `rex_cwd.lua`.
+  the Starship loader and `rex_cwd.lua`. Its `clink_settings` replaces all of Clink's default
+  colors that are fixed 256-color or full-color codes (vivid, and ignoring the terminal
+  palette) with plain color names, so the input line uses the Cmder palette.
 - Rex tracks each tab's folder only if the shell reports it. In Rex tabs, each shell sends the
   codes for that: OSC 133 prompt marks (from Clink's `terminal.shell_integration` in cmd, and
   from the Starship pre-prompt hooks in PowerShell and Bash) and OSC 7 with the current folder.

@@ -5,6 +5,31 @@
 # Answer "Terminate batch job (Y/N)?" with Y (pairs with mise_path.lua).
 cmd.auto_answer = answer_yes
 
+# Input line colors. Clink's defaults are fixed 256-color shades (sgr 38;5;N) that ignore the
+# terminal palette and look harsh next to it; plain color names use the palette (Rex's Cmder
+# palette, palettes/cmder.ini) instead.
+color.unrecognized = red
+color.executable = bold blue
+color.cmd = bold
+color.doskey = bold cyan
+color.argmatcher = bold green
+color.input = yellow
+color.arginfo = yellow
+color.flag = cyan
+color.cmdredir = yellow
+color.cmdsep = magenta
+color.description = blue
+color.hidden = red
+color.readonly = green
+color.suggestionlist_dim = bright black
+color.suggestionlist_highlight = bright cyan
+color.suggestionlist_markup = yellow
+color.suggestionlist_selected = black on bright black
+color.selection = black on yellow
+color.comment_row = cyan on black
+color.histexpand = bright white on magenta
+color.horizscroll = black on cyan
+
 # Send shell integration codes (OSC 133 prompt marks). Rex uses them to tell when a
 # prompt starts; "auto" only sends them to terminals Clink knows about.
 terminal.shell_integration = on
