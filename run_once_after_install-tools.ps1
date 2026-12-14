@@ -1,6 +1,7 @@
-# Installs Clink and Starship for Rex's cmd tabs (~/.config/cmd/init.cmd) and the Starship
-# prompt in PowerShell and Bash. Runs once per machine on `chezmoi apply`, after the config
-# files are written. Safe to rerun: each step skips what's already there.
+# Windows: installs Clink and Starship for Rex's cmd tabs (~/.config/cmd/init.cmd) and the
+# Starship prompt in PowerShell and Bash, and the GitHub CLI (gh), whose login supplies the
+# token in .npmrc and .upmconfig.toml. Runs once per machine on `chezmoi apply`, after the
+# config files are written. Safe to rerun: each step skips what's already there.
 
 $ErrorActionPreference = 'Stop'
 
@@ -36,6 +37,15 @@ if (-not (Get-Command starship -ErrorAction SilentlyContinue) -and
     Install-WingetPackage 'Starship.Starship'
 } else {
     Write-Host 'Starship already installed, skipping.'
+}
+
+# --- GitHub CLI -------------------------------------------------------------------------
+if (-not (Get-Command gh -ErrorAction SilentlyContinue) -and
+    -not (Test-Path "$env:ProgramFiles\GitHub CLI\gh.exe")) {
+    Install-WingetPackage 'GitHub.cli'
+    Write-Host 'Then log in: gh auth login, and add the packages scope: gh auth refresh -s read:packages'
+} else {
+    Write-Host 'GitHub CLI already installed, skipping.'
 }
 
 Write-Host 'Done. Open a new terminal so the PATH changes take effect, then run `rex config reload`.'

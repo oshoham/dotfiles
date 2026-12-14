@@ -1,0 +1,5 @@
+{{- /* Unity Package Manager's login for the @local-projects packages on GitHub Packages.
+       Same token as .npmrc: your GitHub CLI login's, which needs the read:packages scope. */ -}}
+[npmAuth."https://npm.pkg.github.com/@local-projects"]
+token = "{{ includeTemplate "gh-token" . }}"
+alwaysAuth = true

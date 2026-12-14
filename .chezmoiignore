@@ -7,11 +7,18 @@ Documents/**
 .config/cmd/**
 .config/clink/**
 install-mise-cmder.ps1
-install-clink-starship.ps1
+install-tools.ps1
 add-local-bin-to-path.ps1
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}
 install-tools.sh
 .zshrc
+{{ end }}
+
+{{/* Logins for the @local-projects packages need a token from the GitHub CLI. Without gh, or
+     before `gh auth login`, leave these files alone instead of writing them without a token. */}}
+{{ if not (includeTemplate "gh-token" .) }}
+.npmrc
+.upmconfig.toml
 {{ end }}

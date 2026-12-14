@@ -11,6 +11,9 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `dot_gitconfig` | `~/.gitconfig` | Git aliases and settings (Zed as editor) |
 | `dot_config/git/ignore` | `~/.config/git/ignore` | Global gitignore |
 | `dot_vimrc` | `~/.vimrc` | Vim settings |
+| `private_dot_npmrc.tmpl` | `~/.npmrc` | npm login for the `@local-projects` packages on GitHub Packages, using your `gh` token (see [Package logins](#package-logins-npmrc-and-upmconfigtoml)) |
+| `private_dot_upmconfig.toml.tmpl` | `~/.upmconfig.toml` | The same login for Unity's package manager |
+| `.chezmoitemplates/gh-token` | (used by templates) | Prints `gh auth token`, or nothing without gh |
 | `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Global [mise](https://mise.jdx.dev/) tools (Node) and settings |
 | `AppData/Roaming/Zed/` | `%APPDATA%\Zed\` | Zed settings (a template, see below) and keymap |
 | `cmder_cfg/config/` | `~/cmder_cfg/config/` | [Cmder](https://cmder.app/) config: profiles, aliases, Clink and ConEmu settings |
@@ -23,10 +26,10 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
 | `Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1` | Windows PowerShell 5 `$PROFILE` | `mise activate pwsh` |
-| `run_once_after_install-clink-starship.ps1` | (runs once) | Installs Clink and Starship on Windows |
+| `run_once_after_install-tools.ps1` | (runs once) | Installs Clink, Starship and the GitHub CLI on Windows |
 | `.chezmoiexternal.toml` | `~/.local/bin/git-crypt(.exe)` | [git-crypt](https://github.com/AGWA/git-crypt) from its GitHub releases: 0.7.0 on Windows, 0.8.0 on Linux x86_64 |
 | `run_once_after_add-local-bin-to-path.ps1` | (runs once) | Puts `~/.local/bin` on the user PATH (Windows) |
-| `run_once_after_install-tools.sh` | (runs once) | macOS and Linux: installs mise and its tools, Starship; on macOS, git-crypt with Homebrew |
+| `run_once_after_install-tools.sh` | (runs once) | macOS and Linux: installs mise and its tools, Starship, the GitHub CLI; on macOS, git-crypt with Homebrew |
 
 The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
 `.config/clink/`, the `.ps1` install scripts) are skipped on other operating systems, and the
@@ -48,14 +51,40 @@ The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
    - runs `mise install`,
    - installs Starship if it isn't installed: with Homebrew on macOS (when `brew` is there),
      otherwise with its official installer into `~/.local/bin`,
+   - installs the GitHub CLI if it isn't installed: with Homebrew where `brew` is there,
+     otherwise (Linux) the latest release into `~/.local/bin`, checked against its checksums,
    - on macOS, installs git-crypt with `brew install git-crypt` (git-crypt's releases have no
      macOS build).
 
 2. Open a new shell. `.bashrc` (bash) or `.zshrc` (zsh, the macOS default) puts
    `~/.local/bin` on PATH, activates mise and starts the Starship prompt.
 
+3. For the `@local-projects` packages, log in to GitHub and run `chezmoi apply` again (see
+   [Package logins](#package-logins-npmrc-and-upmconfigtoml)).
+
 Linux machines that aren't x86_64 don't get git-crypt from chezmoi: its releases only have an
 x86_64 Linux build.
+
+## Package logins (.npmrc and .upmconfig.toml)
+
+`~/.npmrc` (npm) and `~/.upmconfig.toml` (Unity) log in to GitHub Packages for the
+`@local-projects` packages. Neither file's token is in this repo: both are templates that fill
+in your GitHub CLI login's token (`gh auth token`) on each `chezmoi apply`.
+
+- The login needs the `read:packages` scope. Once per machine:
+
+  ```sh
+  gh auth login
+  gh auth refresh -h github.com -s read:packages
+  chezmoi apply
+  ```
+
+- Until `gh` is installed and logged in, chezmoi leaves both files alone (`.chezmoiignore`), so
+  the first `chezmoi apply` on a new machine skips them.
+- If you log in to `gh` again, its token changes: run `chezmoi apply` to update both files.
+- The token in these files is your whole `gh` login, which can also access your repositories,
+  not a token limited to packages. On macOS and Linux both files are readable only by you
+  (`private_`).
 
 ## Setting up a new machine (Windows)
 
@@ -86,7 +115,10 @@ x86_64 Linux build.
    Start menu shortcut (pin it to the taskbar if you like). Always launch Cmder with
    `/c "%USERPROFILE%\cmder_cfg"`, or it won't find this config.
 
-4. Optional: add machine-specific data (see [Local data](#local-data)).
+4. For the `@local-projects` packages, log in to GitHub and run `chezmoi apply` again (see
+   [Package logins](#package-logins-npmrc-and-upmconfigtoml)).
+
+5. Optional: add machine-specific data (see [Local data](#local-data)).
 
 ## Local data
 

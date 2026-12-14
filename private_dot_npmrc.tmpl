@@ -1,0 +1,6 @@
+{{- /* GitHub Packages login for the @local-projects packages. The token is your GitHub CLI
+       login's, filled in on `chezmoi apply`; it needs the read:packages scope
+       (gh auth refresh -s read:packages). Not written when gh isn't installed or logged in;
+       see .chezmoiignore. */ -}}
+@local-projects:registry=https://npm.pkg.github.com/
+//npm.pkg.github.com/:_authToken={{ includeTemplate "gh-token" . }}
