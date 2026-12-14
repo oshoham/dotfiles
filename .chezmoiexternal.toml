@@ -4,7 +4,7 @@
 # git-crypt comes from the official releases (https://github.com/AGWA/git-crypt/releases).
 # GitHub publishes no checksums for them; the SHA-256 values below are of the release files,
 # checked on 2026-12-14. To update, change the URL and checksum. The releases have no macOS
-# build: on macOS, run_once_after_install-mise-git-crypt.sh installs it with Homebrew.
+# build: on macOS, run_once_after_install-tools.sh installs it with Homebrew.
 
 {{ if eq .chezmoi.os "windows" -}}
 # 0.7.0 is the newest release with a Windows build.

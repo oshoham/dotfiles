@@ -1,0 +1,20 @@
+# zsh, the default shell on macOS (not used on Windows; see .chezmoiignore).
+# The zsh version of the setup in .bashrc: ~/.local/bin on PATH, mise and the Starship prompt
+# (~/.config/starship.toml). Each part is skipped if its tool isn't installed.
+
+export PATH="$HOME/.local/bin:$PATH"
+
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
+
+if command -v starship >/dev/null 2>&1; then
+  if [[ -n "$REX_BLOCK" ]]; then
+    # In Rex, mark each prompt (OSC 133;A) and report the current folder (OSC 7).
+    __rex_prompt_codes() {
+      printf '\e]133;A\e\\\e]7;file://%s%s\e\\' "$HOST" "${PWD// /%20}"
+    }
+    precmd_functions+=(__rex_prompt_codes)
+  fi
+  eval "$(starship init zsh)"
+fi

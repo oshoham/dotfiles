@@ -7,7 +7,9 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | Source path | Installs to | What it is |
 |---|---|---|
 | `dot_bashrc` | `~/.bashrc` | Bash prompt (Starship where installed), aliases, `mise activate bash` |
+| `dot_zshrc` | `~/.zshrc` | zsh (macOS's default shell): `~/.local/bin` on PATH, mise, Starship (not on Windows) |
 | `dot_gitconfig` | `~/.gitconfig` | Git aliases and settings (Zed as editor) |
+| `dot_config/git/ignore` | `~/.config/git/ignore` | Global gitignore |
 | `dot_vimrc` | `~/.vimrc` | Vim settings |
 | `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Global [mise](https://mise.jdx.dev/) tools (Node) and settings |
 | `AppData/Roaming/Zed/` | `%APPDATA%\Zed\` | Zed settings (a template, see below) and keymap |
@@ -20,10 +22,11 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `dot_config/cmd/init.cmd` | `~/.config/cmd/init.cmd` | Startup for Rex's cmd tabs: PATH, `ls` alias, Clink |
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
+| `Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1` | Windows PowerShell 5 `$PROFILE` | `mise activate pwsh` |
 | `run_once_after_install-clink-starship.ps1` | (runs once) | Installs Clink and Starship on Windows |
 | `.chezmoiexternal.toml` | `~/.local/bin/git-crypt(.exe)` | [git-crypt](https://github.com/AGWA/git-crypt) from its GitHub releases: 0.7.0 on Windows, 0.8.0 on Linux x86_64 |
 | `run_once_after_add-local-bin-to-path.ps1` | (runs once) | Puts `~/.local/bin` on the user PATH (Windows) |
-| `run_once_after_install-mise-git-crypt.sh` | (runs once) | macOS and Linux: installs mise and its tools; on macOS, git-crypt with Homebrew |
+| `run_once_after_install-tools.sh` | (runs once) | macOS and Linux: installs mise and its tools, Starship; on macOS, git-crypt with Homebrew |
 
 The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
 `.config/clink/`, the `.ps1` install scripts) are skipped on other operating systems, and the
@@ -38,15 +41,18 @@ The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
    ```
 
    This writes the files above into your home folder, downloads git-crypt into
-   `~/.local/bin` on Linux x86_64, and runs `run_once_after_install-mise-git-crypt.sh`, which:
+   `~/.local/bin` on Linux x86_64, and runs `run_once_after_install-tools.sh`, which:
 
    - installs mise with its official installer (`curl https://mise.run | sh`) into
      `~/.local/bin`, if it isn't installed,
    - runs `mise install`,
+   - installs Starship if it isn't installed: with Homebrew on macOS (when `brew` is there),
+     otherwise with its official installer into `~/.local/bin`,
    - on macOS, installs git-crypt with `brew install git-crypt` (git-crypt's releases have no
      macOS build).
 
-2. Open a new shell. `.bashrc` puts `~/.local/bin` on PATH and runs `mise activate bash`.
+2. Open a new shell. `.bashrc` (bash) or `.zshrc` (zsh, the macOS default) puts
+   `~/.local/bin` on PATH, activates mise and starts the Starship prompt.
 
 Linux machines that aren't x86_64 don't get git-crypt from chezmoi: its releases only have an
 x86_64 Linux build.

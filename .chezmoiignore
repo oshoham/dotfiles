@@ -12,5 +12,6 @@ add-local-bin-to-path.ps1
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}
-install-mise-git-crypt.sh
+install-tools.sh
+.zshrc
 {{ end }}
