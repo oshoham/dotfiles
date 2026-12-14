@@ -1,0 +1,10 @@
+# Clink settings for cmd tabs in Rex. ~/.config/cmd/init.cmd makes this folder Clink's
+# profile folder. Clink rewrites this file when you change a setting with `clink set`;
+# `chezmoi re-add` it to keep such changes.
+
+# Answer "Terminate batch job (Y/N)?" with Y (pairs with mise_path.lua).
+cmd.auto_answer = answer_yes
+
+# Send shell integration codes (OSC 133 prompt marks). Rex uses them to tell when a
+# prompt starts; "auto" only sends them to terminals Clink knows about.
+terminal.shell_integration = on

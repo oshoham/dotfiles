@@ -1,0 +1,16 @@
+# Starship prompt for cmd (via Clink), PowerShell and Bash: https://starship.rs/config/
+#
+# Only the folder and git are shown. The language modules ($nodejs, $python...) are left
+# out on purpose: they run `node --version` and the like at every prompt, which is slow
+# through mise's .cmd shims on Windows.
+
+add_newline = false
+
+# Two lines, like Cmder: folder and git on the first, λ on the second.
+format = """
+$directory$git_branch$git_state$git_status$cmd_duration
+$character"""
+
+[character]
+success_symbol = "[λ](bold)"
+error_symbol = "[λ](bold red)"

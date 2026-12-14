@@ -3,5 +3,9 @@ README.md
 {{ if ne .chezmoi.os "windows" }}
 AppData/**
 cmder_cfg/**
+Documents/**
+.config/cmd/**
+.config/clink/**
 install-mise-cmder.ps1
+install-clink-starship.ps1
 {{ end }}

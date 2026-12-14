@@ -37,6 +37,20 @@ eval "$(uv generate-shell-completion bash)"
 # ssh
 eval ``keychain --quiet --eval --agents ssh id_ed25519 > /dev/null
 
+# Starship prompt (~/.config/starship.toml), replacing the prompt above where it's installed
+if command -v starship >/dev/null 2>&1; then
+  if [ -n "$REX_BLOCK" ]; then
+    # In Rex, mark each prompt (OSC 133;A) and report the current folder (OSC 7).
+    __rex_prompt_codes() {
+      local dir="$PWD"
+      command -v cygpath >/dev/null 2>&1 && dir="/$(cygpath -m "$PWD")"  # Git Bash: /c/x -> /C:/x
+      printf '\e]133;A\e\\\e]7;file://%s%s\e\\' "$HOSTNAME" "${dir// /%20}"
+    }
+    starship_precmd_user_func=__rex_prompt_codes
+  fi
+  eval "$(starship init bash)"
+fi
+
 # --WCGW_ENVIRONMENT_START--
 if [ -n "$IN_WCGW_ENVIRONMENT" ]; then
  PROMPT_COMMAND='printf "◉ $(pwd)──➤ \r\e[2K"'

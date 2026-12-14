@@ -6,16 +6,23 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 
 | Source path | Installs to | What it is |
 |---|---|---|
-| `dot_bashrc` | `~/.bashrc` | Bash prompt, aliases, `mise activate bash` |
+| `dot_bashrc` | `~/.bashrc` | Bash prompt (Starship where installed), aliases, `mise activate bash` |
 | `dot_gitconfig` | `~/.gitconfig` | Git aliases and settings (Zed as editor) |
 | `dot_vimrc` | `~/.vimrc` | Vim settings |
 | `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Global [mise](https://mise.jdx.dev/) tools (Node) and settings |
 | `AppData/Roaming/Zed/` | `%APPDATA%\Zed\` | Zed settings (a template, see below) and keymap |
 | `cmder_cfg/config/` | `~/cmder_cfg/config/` | [Cmder](https://cmder.app/) config: profiles, aliases, Clink and ConEmu settings |
 | `run_once_after_install-mise-cmder.ps1` | (runs once) | Installs mise and Cmder on Windows |
+| `dot_config/starship.toml` | `~/.config/starship.toml` | [Starship](https://starship.rs/) prompt for cmd, PowerShell and Bash |
+| `AppData/Roaming/rex/init.lua` | `%APPDATA%\rex\init.lua` | [Rex](https://www.superlogical.com/rex/docs/what-is-rex) config: a "New cmd Tab" action |
+| `dot_config/cmd/init.cmd` | `~/.config/cmd/init.cmd` | Startup for Rex's cmd tabs: PATH, `ls` alias, Clink |
+| `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
+| `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
+| `run_once_after_install-clink-starship.ps1` | (runs once) | Installs Clink and Starship on Windows |
 
-The Windows-only parts (`AppData/`, `cmder_cfg/`, the install script) are skipped on other
-operating systems; see `.chezmoiignore`.
+The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
+`.config/clink/`, the install scripts) are skipped on other operating systems; see
+`.chezmoiignore`.
 
 ## Setting up a new machine (Windows)
 
@@ -106,3 +113,21 @@ Things to know:
 - PowerShell tabs use `mise activate pwsh` from `user_profile.ps1`.
 - `cmder_prompt_config.lua` sets the prompt's `λ` to a visible color (Cmder 1.3.26's default is
   near-black on a dark background).
+
+## How the Rex setup works
+
+- Rex's default shell stays PowerShell (Rex has no setting to change it on Windows).
+  `AppData/Roaming/rex/init.lua` adds a **New cmd Tab** action, in the command palette and on
+  Ctrl+Shift+Alt+T, which runs `cmd.exe /k "%USERPROFILE%\.config\cmd\init.cmd"`. Rex doesn't
+  watch `init.lua`: after `chezmoi apply`, run `rex config reload`.
+- `init.cmd` replaces Cmder's `init.bat`: it sets PATH (mise shims first; Android SDK and Git's
+  `usr\bin` Unix tools last, so the Windows `find`/`sort`/`link` still win), defines the `ls`
+  alias and loads Clink with `~/.config/clink` as its profile folder. Clink isn't set to autorun,
+  so plain `cmd.exe` windows don't load it.
+- `~/.config/clink` holds the same `mise_path.lua` hook as the Cmder config, `cmd.auto_answer`,
+  the Starship loader and `rex_cwd.lua`.
+- Rex tracks each tab's folder only if the shell reports it. In Rex tabs, each shell sends the
+  codes for that: OSC 133 prompt marks (from Clink's `terminal.shell_integration` in cmd, and
+  from the Starship pre-prompt hooks in PowerShell and Bash) and OSC 7 with the current folder.
+- Starship's config leaves out the language modules: they'd run tools like `node --version`
+  through mise's shims at every prompt.
