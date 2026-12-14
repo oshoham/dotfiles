@@ -1,12 +1,22 @@
 # Files chezmoi downloads into the home folder: https://www.chezmoi.io/reference/special-files/chezmoiexternal-format/
 # This file is a template.
+#
+# git-crypt comes from the official releases (https://github.com/AGWA/git-crypt/releases).
+# GitHub publishes no checksums for them; the SHA-256 values below are of the release files,
+# checked on 2026-12-14. To update, change the URL and checksum. The releases have no macOS
+# build: on macOS, run_once_after_install-mise-git-crypt.sh installs it with Homebrew.
 
 {{ if eq .chezmoi.os "windows" -}}
-# git-crypt from the official releases (https://github.com/AGWA/git-crypt/releases). 0.7.0 is
-# the newest release with a Windows build. GitHub publishes no checksum for it; this is the
-# SHA-256 of the release file, checked on 2026-12-14. To update, change the URL and checksum.
+# 0.7.0 is the newest release with a Windows build.
 [".local/bin/git-crypt.exe"]
 type = "file"
 url = "https://github.com/AGWA/git-crypt/releases/download/0.7.0/git-crypt-0.7.0-x86_64.exe"
 checksum.sha256 = "8c54a3b583cd4fc1483c952480116a9c86f771b02d4403fc6d3627b26cf146e2"
+{{- else if and (eq .chezmoi.os "linux") (eq .chezmoi.arch "amd64") -}}
+# Only x86_64 has a Linux build.
+[".local/bin/git-crypt"]
+type = "file"
+url = "https://github.com/AGWA/git-crypt/releases/download/0.8.0/git-crypt-0.8.0-linux-x86_64"
+checksum.sha256 = "522683f89693ad2da1f3fa7e1076f5e8934619a55ff2e1246866eeb2ad587b0c"
+executable = true
 {{- end }}

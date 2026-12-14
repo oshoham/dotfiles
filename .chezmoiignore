@@ -10,3 +10,7 @@ install-mise-cmder.ps1
 install-clink-starship.ps1
 add-local-bin-to-path.ps1
 {{ end }}
+
+{{ if eq .chezmoi.os "windows" }}
+install-mise-git-crypt.sh
+{{ end }}

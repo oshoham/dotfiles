@@ -19,12 +19,35 @@ Personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 | `dot_config/clink/` | `~/.config/clink/` | Clink settings and scripts for Rex's cmd tabs |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | PowerShell 7 profile: mise, Starship |
 | `run_once_after_install-clink-starship.ps1` | (runs once) | Installs Clink and Starship on Windows |
-| `.chezmoiexternal.toml` | `~/.local/bin/git-crypt.exe` | [git-crypt](https://github.com/AGWA/git-crypt) 0.7.0, downloaded from its GitHub release (Windows) |
+| `.chezmoiexternal.toml` | `~/.local/bin/git-crypt(.exe)` | [git-crypt](https://github.com/AGWA/git-crypt) from its GitHub releases: 0.7.0 on Windows, 0.8.0 on Linux x86_64 |
 | `run_once_after_add-local-bin-to-path.ps1` | (runs once) | Puts `~/.local/bin` on the user PATH (Windows) |
+| `run_once_after_install-mise-git-crypt.sh` | (runs once) | macOS and Linux: installs mise and its tools; on macOS, git-crypt with Homebrew |
 
 The Windows-only parts (`AppData/`, `Documents/`, `cmder_cfg/`, `.config/cmd/`,
-`.config/clink/`, the install scripts) are skipped on other operating systems; see
-`.chezmoiignore`.
+`.config/clink/`, the `.ps1` install scripts) are skipped on other operating systems, and the
+`.sh` install script is skipped on Windows; see `.chezmoiignore`.
+
+## Setting up a new machine (macOS or Linux)
+
+1. Install chezmoi and apply the dotfiles (see [chezmoi's install page](https://www.chezmoi.io/install/)):
+
+   ```sh
+   sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply oshoham
+   ```
+
+   This writes the files above into your home folder, downloads git-crypt into
+   `~/.local/bin` on Linux x86_64, and runs `run_once_after_install-mise-git-crypt.sh`, which:
+
+   - installs mise with its official installer (`curl https://mise.run | sh`) into
+     `~/.local/bin`, if it isn't installed,
+   - runs `mise install`,
+   - on macOS, installs git-crypt with `brew install git-crypt` (git-crypt's releases have no
+     macOS build).
+
+2. Open a new shell. `.bashrc` puts `~/.local/bin` on PATH and runs `mise activate bash`.
+
+Linux machines that aren't x86_64 don't get git-crypt from chezmoi: its releases only have an
+x86_64 Linux build.
 
 ## Setting up a new machine (Windows)
 
@@ -97,11 +120,13 @@ Things to know:
   keep the changes.
 - **Cmder tasks start in `E:\`.** On a machine without an `E:` drive, change the start folder in
   Cmder's settings (Startup → Tasks).
-- **Updating mise:** use `winget upgrade jdx.mise`, not `mise self-update`. With a winget install,
-  self-update leaves the shim template out of date.
-- **git-crypt lives in `~/.local/bin`** (`git-crypt.exe`). On Windows, `chezmoi apply` downloads
-  it from the official 0.7.0 release (the newest with a Windows build) and checks it against the
-  SHA-256 in `.chezmoiexternal.toml`; to update it, change the URL and checksum there.
+- **Updating mise:** on Windows, use `winget upgrade jdx.mise`, not `mise self-update`. With a
+  winget install, self-update leaves the shim template out of date. On macOS and Linux (the
+  official installer), `mise self-update` is fine.
+- **git-crypt lives in `~/.local/bin`** (except on macOS, where Homebrew installs it). `chezmoi
+  apply` downloads it from the official releases (0.7.0 on Windows, the newest with a Windows
+  build; 0.8.0 on Linux x86_64) and checks it against the SHA-256 in `.chezmoiexternal.toml`;
+  to update it, change the URL and checksum there.
   `run_once_after_add-local-bin-to-path.ps1` puts `~/.local/bin` on the user PATH (`.bashrc`
   adds it for Bash). Cmder's folders (`C:\cmder\bin`, `C:\cmder\vendor\git-for-windows\cmd`)
   are not on PATH; Cmder adds them itself when it starts, and Git comes from
